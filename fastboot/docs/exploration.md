@@ -1,47 +1,42 @@
-# Memory and eMMC partition reads
+# 内存与 eMMC 分区读取
 
-[Bare-metal guide](../README.md) · [Linux route](../../README.md)
+[裸机入口](../README.md) · [Linux 路线](../../README.md) · [English](exploration.en.md)
 
-Stage1 exposes USB memory access; stage2 provides eMMC and fastboot operations.
+stage1 提供 USB 内存访问；stage2 提供 eMMC 与 fastboot 分区操作。
 
-## Read memory
+## 读取内存
 
-After injecting stage1 (on the A7R3 Multi route the camera USB-C stays on the
-host), before loading stage2:
+注入 stage1 后（A7R3 Multi 路线相机 USB-C 保持接电脑，无需换线），在加载 stage2 之前，可以执行：
 
 ```sh
 fastboot oem peek:fe020000:100
 ```
 
-Addresses and lengths are hexadecimal; this reads the first 256 bytes of stage1.
-Reads are limited to 4 KiB with four-byte alignment. Allowed ranges are
-`0xf0000000–0xf3ffffff` and `0xfe000000–0xfeffffff`. Choose addresses using the
-hardware memory map; peripheral-register reads can have side effects.
+地址与长度均为十六进制，示例读取 stage1 开头的 256 字节。
+每次最多读取 4 KiB，地址按 4 字节对齐；允许范围为
+`0xf0000000–0xf3ffffff`、`0xfe000000–0xfeffffff`。
+具体地址需要结合芯片和寄存器含义判断，读取外设寄存器可能有副作用。
 
-`oem call` and `oem load` support program loading and execution.
-`host/bootstrap.py` handles the complete stage2 handoff, including
-fingerprinting the running stage1.
+`oem call`、`oem load` 供程序加载与执行使用，加载 stage2 的完整流程由
+`host/bootstrap.py` 处理，包括正在运行的 stage1 指纹校验。
 
-## Read eMMC
+## 读取 eMMC
 
-Load stage2 and list partitions with `fastboot oem partition`. Standard
-`fastboot fetch` is **not** supported by stage2; partition readback goes through
-the OEM `fetch:` command inside `host/backup_compare.py` / `host/restore_rescue.py`.
-To compare with your backup:
+加载 stage2 后，用 `fastboot oem partition` 列出分区。
+标准 `fastboot fetch` **不被 stage2 支持**；分区回读走
+`host/backup_compare.py` / `host/restore_rescue.py` 内部的 OEM `fetch:` 命令。
+需与已有备份比较时：
 
 ```sh
 .venv/bin/python host/backup_compare.py \
   --backup-dir /path/to/backup --partitions nflasha3,nflasha7
 ```
 
-The backup needs `offline-verification.json`; see [recovery](recovery.md) to
-create it. Long sessions have been validated past the four-minute reset point;
-large partitions can be read in one session. See the
-[long-session workflow](long-session.md).
+备份目录应包含 `offline-verification.json`，生成方法见 [恢复说明](recovery.md)。
+长会话已验证越过约 4 分钟复位点；大分区可直接一次读取。操作见[长会话说明](long-session.md)。
 
-## Read BootROM
+## BootROM 读取
 
-The published bare-metal peek allow-list excludes ROM addresses, and stage2
-has no ROM-copy command. Use the [Linux BootROM reader](../../linux/helpers/bootrom-reader/README.md)
-for extraction. Historical bare-metal extraction evidence remains in the research
-project and is not presented as a ready-to-run command in this repository.
+当前发布的裸机 `peek` 白名单不包含 ROM 地址，stage2 也未提供 ROM 复制命令。
+需要提取 BootROM 时，使用 [Linux BootROM 读取工具](../../linux/helpers/bootrom-reader/README.md)。
+裸机提取方法的历史验证材料保留在研究项目中，不作为本仓库现成的操作入口。

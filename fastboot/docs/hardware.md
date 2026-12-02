@@ -1,78 +1,70 @@
-# Hardware and wiring
+# 硬件与接线
 
-[**English**](hardware.md) | [简体中文](hardware.zh-CN.md)
+**简体中文** | [English](hardware.en.md)
 
-## Wiring photo
+## 实物接线
 
-![RP2040 Pico wired to the 24-pin USB-C breakout](images/hardware.png)
+![RP2040 Pico 与 USB-C 24pin 转接板的实物接线](images/hardware.png)
 
-Physical wiring used for this project's Pico injector. Follow the pin assignments
-in the diagram below; the wire colors in the photo are only a visual reference.
+本项目使用的 Pico 注入器接线。具体引脚以以下接线图为准，照片中的线色仅供参考。
 
-## Wiring diagram
+## 接线图
 
 ```
-Camera USB-C receptacle
-      ↑ plugged in
-USB-C male plug (24-pin breakout, both A and B sides exposed)
+相机 USB-C 母座
+      ↑ 插上
+USB-C 公头（24pin 小板，A/B 两面都引出）
       │
-      ├─ A7  D− ──[optional 470Ω]── GP28   Pico serial TX (open-drain)
-      ├─ A6  D+ ── 470Ω ────────── GP27   reset
+      ├─ A7  D− ──[可选 470Ω]── GP28   Pico 串口 TX（open-drain）
+      ├─ A6  D+ ── 470Ω ────── GP27   复位
       ├─ A5  CC1 ─┐
       ├─ B5  CC2 ─┴─ 5.1kΩ ── GND
-      ├─ VBUS (any one of A4/A9/B4/B9) ── Pico 5V
-      └─ GND  (any one of A1/A12/B1/B12) ── Pico GND
+      ├─ VBUS（A4/A9/B4/B9 任一根）── Pico 5V
+      └─ GND（A1/A12/B1/B12 任一根）── Pico GND
 ```
 
-Note: **if A6/A7 do not work, try B6/B7.**
+备注：**A7R3 首次上机测试建议先用 `--self-proof`（20 B `0x2007` 闪灯桩，写 SRAM 后仅闪 1 长 7 短）依次探测：USB-C `A6/A7` → USB-C `B6/B7` → 若两者均无反应再试 Micro-USB Multi 口对应引脚。**
 
-## Notes
+## 说明
 
-- The camera side is a USB-C receptacle; a male 24-pin breakout is required
-  to reach the pins.
-- During injection the camera USB-C goes to the breakout, not to the PC.
-- D− is open-drain; do not use a 3.3V push-pull driver.
-- GP28 and GP27 are not interchangeable.
-- GP29 (MULTI_RX) is not connected.
-- 470Ω: required on GP27 → D+; optional on GP28 → D−.
-- VBUS and GND: one wire each is enough; the camera ties the pins internally.
+- 相机侧是 USB-C 母座，必须用公头 24pin 小板才能接触引脚；
+- 注入期间相机 USB-C 接 24pin 小板，不接电脑；
+- D− 使用 open-drain，不要 3.3V 推挽；
+- GP28 和 GP27 不能互换；
+- GP29（MULTI_RX）当前不接；
+- 470Ω：GP27 → D+ 必需；GP28 → D− 可选；
+- VBUS、GND 各接一根即可，相机内部已经并联。
 
-## Battery and reset
+## 电池与复位
 
-- Battery stays in; the camera boots normally.
-- The script enables the carrier, sends a 10 µs low pulse on GP27 to reset the
-  camera, then replays the record group.
-- **No battery removal is needed with reset.** Removing the battery to cold-boot
-  is the legacy v7 method and is not used now.
+- 电池插着，相机正常开机；
+- 脚本先开载波，再发 GP27 10 µs 低脉冲复位相机，然后整组重放；
+- **有复位后不需要拔电池**；拔电池冷启动是旧的 v7 方法，当前不用。
 
-## Switching the cable to the PC
+## 换线到电脑
 
-- The payload detects VBUS low → high. After the long flash, unplug the 24-pin
-  breakout from the camera and connect a normal USB-C cable to the PC.
-- Pico 5V and Mac 5V can back-feed through the camera VBUS; the Pico may drop
-  off the Mac. This does not affect the already running payload.
+- payload 检测 VBUS 低 → 高；看到长闪后把 24pin 小板从相机拔下，换普通 USB-C 线接到电脑；
+- Pico 5V 和 Mac 5V 会在相机 VBUS 上顶在一起，Pico 可能从 Mac 掉线，不影响已经在运行的 payload。
 
 ## LED
 
-- One long flash (0.4 s): payload is alive.
-- Short pulse count: USB clock/PHY → DWC3 → EP0 configuration → waiting for host.
-- One short pulse every 2 s afterwards: waiting for host enumeration.
-- Stopping after the Nth short pulse: the corresponding step did not return.
+- 一次长闪（0.4 s）：payload 活着；
+- 短脉冲计数：USB 时钟/PHY → DWC3 → EP0 配置 → 等主机；
+- 之后每 2 秒一次短脉冲：在等主机枚举；
+- 停在第 N 个短脉冲：对应步骤没有返回。
 
-## Stop / return to normal boot
+## 停止 / 恢复正常启动
 
-From the repository root:
+从仓库根目录：
 
 ```sh
-python3 fastboot/pico/reset_only.py --port /dev/cu.usbmodemXXXX
+python -B fastboot/pico/reset_only.py --port COMx
 ```
 
-One GP27 reset, carrier off, and the camera returns to normal boot without
-removing the battery. Power-off or battery removal also works: the payload
-lives in SRAM and is volatile.
+发一次 GP27 复位、关闭载波，相机回到正常启动，不用拆电池。也可以直接断电/取电池：
+payload 在 SRAM，易失。
 
-## Boundaries
+## 边界
 
-- This is BootROM serial boot, not a runtime exploit; it needs dedicated wiring
-  and reset timing.
-- It writes SRAM only; no eMMC, SD, or OTP writes.
+- 这是 BootROM 串口启动，不是运行时漏洞；需要专用接线和复位时序。
+- 只写 SRAM；不写 eMMC、SD 或 OTP。

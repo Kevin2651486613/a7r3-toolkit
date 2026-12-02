@@ -30,7 +30,7 @@
 GP27 → 470Ω → D+：A6（A 组）；A6/A7 不行时整组换 B7/B6。
 5V → VBUS（一根），GND（一根），CC1/CC2 并接后 5.1kΩ 下拉到 GND；
 GP29 不接。该路线注入后需把 Pico 换成电脑（或用 CH442E 双刀双掷 MUX 切换 D+/D−）。
-详见 [硬件接线](../docs/hardware.zh-CN.md)。
+详见 [硬件接线](../docs/hardware.md)。
 
 ## 2. 记录格式
 

@@ -9,5 +9,5 @@ stage2 运行时 stage1 仍常驻，其函数地址是两级配对的 ABI。注�
 
 Published image / 正式镜像：`../prebuilt/stage1.bin`。
 From `fastboot/`, run `make build` to build the complete pair.
-See [usage](../README.md), [中文说明](../README.zh-CN.md) and
+See [usage](../README.en.md), [中文说明](../README.md) and
 [development](../../CONTRIBUTING.md).

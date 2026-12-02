@@ -5,6 +5,42 @@ Original code in this repository is licensed under **GPL-3.0-or-later**
 their own licenses. Nothing here is a Sony firmware image or a per-unit device
 dump.
 
+## Upstream port: dino2048/zv-e10-toolkit (MIT)
+
+This repository is an **A7R3 (ILCE-7RM3 v3.10) port of
+[dino2048/zv-e10-toolkit](https://github.com/dino2048/zv-e10-toolkit)**, which is
+MIT licensed, **Copyright (c) 2026 dino2048**. The `linux/` service-mode host
+tools and the `fastboot/` two-stage framework (stage1/stage2 sources, host
+bootstrap/compare/rescue tools, Pico injector and sender firmware, ABI checks,
+sparse tooling, documentation structure) derive from that upstream; the A7R3
+hardware adaptation, the push-pull pp16 sender build, the validation records and
+the rescue drill are our own work.
+
+The upstream MIT copyright and permission notice is retained verbatim in
+[`licenses/MIT-zv-e10-toolkit.txt`](licenses/MIT-zv-e10-toolkit.txt). MIT code may
+be combined into a GPLv3 work; the GPLv3 claim here covers our own contributions
+and does not remove the upstream notice or rights.
+
+### Inherited bare-metal fastboot code (unclear upstream license)
+
+Through that port chain, parts of stage1/stage2 (DWC3 USB, SDHCI, register and
+I/O code) and `serialboot.pio` originate from
+[DavidBuchanan314/ILCE-7M4-RE](https://github.com/DavidBuchanan314/ILCE-7M4-RE)
+(`payloads/fastboot`, `tools/uart_boot`). That repository's top-level LICENSE says
+"Various. See subdirectories for their own LICENSE files", and
+`payloads/fastboot/LICENSE` is an informal note rather than a grant: the author
+leans MIT but flags possible GPL-2.0 taint from Linux drivers/headers used as
+reference. The note is reproduced verbatim in
+[`licenses/ILCE-7M4-RE-payloads-fastboot-LICENSE.txt`](licenses/ILCE-7M4-RE-payloads-fastboot-LICENSE.txt).
+
+We therefore do not claim exclusive rights over that inherited code, and anyone
+redistributing it should review the upstream terms themselves. Related reference
+projects: [cokeenet/zve10-qemu](https://github.com/cokeenet/zve10-qemu) (MIT, UART
+boot protocol / partition map / hardware reference) and
+[nolan2628/Sony-ZVE-10-Camtool](https://github.com/nolan2628/Sony-ZVE-10-Camtool) /
+[nolan2628/ZVE10-Astra-Public](https://github.com/nolan2628/ZVE10-Astra-Public)
+(ZV-E10 service-mode and injection ecosystem).
+
 ## Bundled in this repository
 
 | Path | Component | License | License text |
@@ -36,7 +72,7 @@ The published `.uf2` is built from our own sketch with `arduino-cli` and the
 (LGPL-2.1), which bundles the [Raspberry Pi Pico SDK](https://github.com/raspberrypi/pico-sdk)
 (BSD-3-Clause). Neither the core nor the SDK is redistributed here. The sketch,
 its `serialboot.pio.h` and the exact build command are published in
-[`fastboot/pico/README.md`](fastboot/pico/README.md) so the binary can be rebuilt
+[`fastboot/pico/README.en.md`](fastboot/pico/README.en.md) so the binary can be rebuilt
 and relinked against any compatible core version.
 
 - Size: 153,088 bytes

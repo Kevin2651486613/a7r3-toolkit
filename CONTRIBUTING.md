@@ -1,10 +1,15 @@
 # Contributing / development and validation
 
-[Project README](README.md) · [linux route](linux/) · [fastboot route](fastboot/README.zh-CN.md)
+[Project README](README.en.md) · [linux route](linux/) · [fastboot route](fastboot/README.en.md)
 
 Contributions are accepted under **GPL-3.0-or-later** (see [LICENSE](LICENSE)).
 Vendored directories keep their own licenses (see [NOTICE.md](NOTICE.md)); do not
-relicense `linux/vendor/pmca` or `linux/win_driver`.
+relicense `linux/vendor/pmca` or `linux/win_driver`. This repository is an A7R3
+port of [dino2048/zv-e10-toolkit](https://github.com/dino2048/zv-e10-toolkit)
+(MIT): keep [licenses/MIT-zv-e10-toolkit.txt](licenses/MIT-zv-e10-toolkit.txt)
+and the upstream attribution in [NOTICE.md](NOTICE.md) intact when merging
+upstream changes, and keep the inherited-code caveat for
+`DavidBuchanan314/ILCE-7M4-RE` (no clear upstream license grant).
 
 ## Two routes, one repository
 
@@ -84,7 +89,7 @@ Only ever test on a camera you own, and keep a verified two-pass backup first.
 
 Record the model, firmware version, date and observed evidence in the relevant
 `docs/*.md` when you validate something new. Real-machine lessons live in
-`fastboot/docs/bringup.zh-CN.md` and `fastboot/docs/recovery.zh-CN.md`.
+`fastboot/docs/bringup.md` and `fastboot/docs/recovery.md`.
 
 Hard rules learned on hardware:
 
@@ -117,7 +122,14 @@ git status --ignored --short | head -40
 
 ## Documentation
 
-Docs come in bilingual pairs (`README.md` / `README.zh-CN.md`,
-`docs/*.md` / `docs/*.zh-CN.md`). Update both when behaviour changes, and prefer
-measured evidence (sizes, hashes, timings, LED codes) over prose claims. Mark
-anything not validated on hardware as such.
+Docs come in bilingual pairs: **`X.md` is Chinese (the default GitHub renders),
+`X.en.md` is English** — e.g. `README.md` / `README.en.md`,
+`docs/recovery.md` / `docs/recovery.en.md`. Every pair carries a language
+switcher on its first lines (`**简体中文** | [English](X.en.md)` and
+`**English** | [简体中文](X.md)`); keep both sides pointing at each other, not at
+themselves. A few documents are single-language (`fastboot/docs/bringup.md`,
+`fastboot/pico/PROTOCOL.md` and `linux/win_driver/README.md` are Chinese;
+`CONTRIBUTING.md` and `NOTICE.md` are English) — link to them with a language
+note. Update both sides when behaviour changes, and prefer measured
+evidence (sizes, hashes, timings, LED codes) over prose claims. Mark anything
+not validated on hardware as such.

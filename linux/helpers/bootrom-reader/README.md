@@ -1,37 +1,36 @@
-# BootROM helper
+# BootROM 助手
 
-**English** | [简体中文](README.zh-CN.md)
+**简体中文** | [English](README.en.md)
 
-`read_page.S` / `read_page.elf` — a 460-byte relocation-free ARM EABI
-executable used by `host/a7r3_bootrom_dump.py`.
+`read_page.S` / `read_page.elf` —— 一个 460 字节、无重定位的 ARM EABI
+可执行文件，供 `host/a7r3_bootrom_dump.py` 使用。
 
-## What it does
+## 作用
 
-`read_page.elf <0..5>`:
+`read_page.elf <0..5>`：
 
-1. bounds-check the page index (0..5);
-2. `open("/dev/mem", O_RDONLY)`;
-3. `mmap2` one 4 KiB page at `0xffff0000 + index * 0x1000`, `PROT_READ`,
-   `MAP_SHARED`;
-4. print 4096 bytes as 16 lines of 512 hex characters;
-5. exit 0.
+1. 检查页索引（0..5）；
+2. `open("/dev/mem", O_RDONLY)`；
+3. `mmap2` 在 `0xffff0000 + index * 0x1000` 映射一个 4 KiB 页，`PROT_READ`、
+   `MAP_SHARED`；
+4. 以 16 行、每行 512 个十六进制字符输出 4096 字节；
+5. 退出码 0。
 
-It only reads the mapped page. The only writes are to stdout.
+它只读取映射页；唯一的写入是 stdout。
 
-## Verified
+## 已验证
 
-- Source SHA-256: `5210faa9d38bad75ff2215ddde9be18683fbb13f9f2fa640815649c7091a3f68`
-- ELF SHA-256: `a7a8aa74f4e9645af45a94e68719f583389ecfc726d0e5bb97ff1ca6893e1226`
-- Size: 460 bytes
-- Used for the 24 KiB two-pass read of `0xffff0000–0xffff5fff`
+- 源码 SHA-256：`5210faa9d38bad75ff2215ddde9be18683fbb13f9f2fa640815649c7091a3f68`
+- ELF SHA-256：`a7a8aa74f4e9645af45a94e68719f583389ecfc726d0e5bb97ff1ca6893e1226`
+- 大小：460 字节
+- 用于 `0xffff0000–0xffff5fff` 的 24 KiB 两遍读取
 
-## Rebuild
+## 重建
 
 ```sh
 pip install pyelftools
 python helpers/bootrom-reader/build_page_helper.py
 ```
 
-Requires `clang` with the `arm-linux-gnueabi` target. The rebuild should
-produce the same 460-byte ELF and the same SHA-256; if it does not, do not use
-the result without reviewing the disassembly.
+需要带 `arm-linux-gnueabi` target 的 `clang`。重建应得到同样的 460 字节 ELF
+和同样的 SHA-256；如果不一样，不要直接使用，先检查反汇编。

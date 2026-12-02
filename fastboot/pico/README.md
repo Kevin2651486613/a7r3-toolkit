@@ -1,58 +1,54 @@
-# Pico sender setup
+# Pico 发送端准备
 
-[简体中文](README.zh-CN.md) · [Bare-metal guide](../README.md) · [Wiring](../docs/hardware.md)
+[English](README.en.md) · [裸机入口](../README.md) · [接线](../docs/hardware.md)
 
-Use an RP2040 Raspberry Pi Pico. For the A7R3 Multi port the validated sender is
-the **push-pull** build `zve10_uart_pp 16`
-(`firmware/zve10_pico_pp_reset/`): PIO/DMA carrier and record transmission,
-push-pull Multi TX, GP27 reset. A prebuilt image is published as
-[`firmware/zve10_pico_pp_reset.uf2`](firmware/zve10_pico_pp_reset.uf2).
+使用 RP2040 Raspberry Pi Pico。A7R3 Multi 口已实机验证的发送固件是
+**push-pull 版** `zve10_uart_pp 16`（`firmware/zve10_pico_pp_reset/`）：
+PIO/DMA 载波与记录发送、推挽 Multi TX、GP27 复位。
+已编译镜像随仓库发布：[`firmware/zve10_pico_pp_reset.uf2`](firmware/zve10_pico_pp_reset.uf2)。
 
-## Build and install
+## 构建与安装
 
-Install `arduino-cli` and the Arduino-Pico `rp2040:rp2040` core (build checked
-with core 6.3.0). From `fastboot/`:
+需要 `arduino-cli` 和 Arduino-Pico 的 `rp2040:rp2040` core（本次构建使用 6.3.0）。
+在 `fastboot/` 目录执行：
 
 ```sh
 arduino-cli compile --fqbn rp2040:rp2040:rpipico \
   --output-dir build/pico-pp pico/firmware/zve10_pico_pp_reset
 ```
 
-Hold BOOTSEL while connecting the Pico to USB and copy the compiled UF2 to the
-`RPI-RP2` volume, or let `arduino-cli upload -p COM7 --fqbn rp2040:rp2040:rpipico
---input-dir build/pico-pp` do the 1200-baud reset for you. Keep
-`serialboot.pio.h` alongside the `.pio` file: it is a required source header.
+按住 BOOTSEL 接入 USB，把编译出的 UF2 拷入 `RPI-RP2` 磁盘；或直接
+`arduino-cli upload -p COM7 --fqbn rp2040:rp2040:rpipico --input-dir build/pico-pp`
+（自动 1200bps 复位进 BOOTSEL）。固件目录里的 `serialboot.pio.h` 是与 `.pio`
+对应、构建所需的源代码头文件，应一起保留。
 
-The legacy open-drain sketch `firmware/zve10_pico_od_reset/` (`zve10_uart_od 15`,
-built with `--build-property build.extra_flags=-DOPEN_DRAIN`) is kept for
-reference only. The A7R3 Multi TX pin is a high-impedance camera UART input with
-no pull-up, so an open-drain output floats and drops records — use the pp build.
+旧的开漏版 `firmware/zve10_pico_od_reset/`（`zve10_uart_od 15`，编译带
+`--build-property build.extra_flags=-DOPEN_DRAIN`）仅作参考保留：A7R3 的
+Multi TX 是相机高阻 UART 输入、无上拉，开漏输出会悬空丢记录，**必须用 pp 版**。
 
-## Inspect and use (A7R3 Multi port, validated 2026-11-29)
+## 检查与使用（A7R3 Multi 口，2026-11-29 实机验证）
 
-Wiring: `GP28 → Multi TX`, `GP27 → Multi RST`, `GP29 → Multi RX`,
-`GND → Multi GND`. Battery in place, camera USB-C **stays connected to the PC**
-(no cable swap on the Multi route).
+接线：`GP28 → Multi TX`、`GP27 → Multi RST`、`GP29 → Multi RX`、`GND → Multi GND`。
+电池在位，相机 USB-C **保持接电脑**（Multi 路线无需换线）。
 
 ```powershell
 python -B pico/inspect_pico.py --port COM7
 
-# harmless LED stub: expect 1 long + 7 short (0x2007)
+# 无害闪灯桩自证：期望 1 长 + 7 短（0x2007）
 python -B pico/inject_payload.py --port COM7 `
   --boot0 path\to\nflashaB0.read1.bin `
   --self-proof --duration 6 --record-gap 0.0144
 
-# real stage1 (enumerates as 18d1:4ee0 after ~36 s)
+# 正式 stage1（约 36 s 后枚举为 18d1:4ee0）
 python -B pico/inject_payload.py --port COM7 `
   --boot0 path\to\nflashaB0.read1.bin `
   --file prebuilt/stage1.bin --duration 6 --record-gap 0.0144
 ```
 
-Replace the serial port. `--record-gap` defaults to **0.0144**; tighter gaps drop
-records and yield LED `0x1001`. Injection checks the firmware version and the
-idle state (pins high-Z, no pulls, no pending blob). The unlock token is read
-from your own boot0 backup at `+0x200` and verified in memory only
-(`crc32(V || C) == 0xFFFFFFFF`); it is never printed or logged.
+串口名替换为实际设备。`--record-gap` 默认 **0.0144**，调紧会丢记录并得到灯码
+`0x1001`。注入工具会检查固件版本与空闲状态（引脚高阻、无上下拉、无待发 blob）。
+解锁 token 从你自己的 boot0 备份 `+0x200` 读取，仅在内存中校验
+`crc32(V || C) == 0xFFFFFFFF`，不打印也不写日志。
 
-See [wiring](../docs/hardware.md), the [full bring-up record](../docs/bringup.zh-CN.md)
-and [the protocol](PROTOCOL.md) for record encoding.
+线序见[硬件接线](../docs/hardware.md)，完整上机记录见
+[bringup](../docs/bringup.md)，记录格式见[协议](PROTOCOL.md)。

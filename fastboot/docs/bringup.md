@@ -171,4 +171,4 @@ Stage2 checks finished in one USB handle; no flash performed.
 ## 9. 参考
 
 - `DavidBuchanan314/ILCE-7M4-RE`：`tools/uart_boot/`、`tools/uart_boot_poc/`、`scripts/push_payload.py`、`images/multi_pinout.png`
-- 本仓库：`fastboot/pico/PROTOCOL.md`、`fastboot/docs/hardware.zh-CN.md`、`fastboot/README.zh-CN.md`
+- 本仓库：`fastboot/pico/PROTOCOL.md`、`fastboot/docs/hardware.md`、`fastboot/README.md`

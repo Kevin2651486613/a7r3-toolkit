@@ -1,57 +1,50 @@
-# Long-session fastboot workflow
+# 长会话 fastboot 操作指南
 
-**English** | [简体中文](long-session.zh-CN.md)
+**简体中文** | [English](long-session.en.md)
 
 > [!NOTE]
-> **Scope**: this guide preserves the upstream **ZV-E10 route (typec D+/D−,
-> open-drain od15, cable swap required)** to document where the Darwin `0x16`
-> keepalive mechanism comes from. Those parameters are **not** what was validated
-> on the A7R3 in this repository. The validated A7R3 (ILCE-7RM3 v3.10) route is
-> **Multi port + push-pull pp16 + `--record-gap 0.0144`, with the camera USB-C
-> staying on the PC (no cable swap)** — see the [fastboot README](../README.md)
-> and [bring-up record](bringup.zh-CN.md). Published A7R3 image sizes and hashes:
-> [prebuilt/manifest.json](../prebuilt/manifest.json).
+> **适用范围**：本文保留的是上游 **ZV-E10（typec D+/D−、开漏 od15、需换线）** 路线，
+> 用于说明 Darwin `0x16` 保活机制的来源，**未在本仓库的 A7R3 上按此参数验证**。
+> A7R3（ILCE-7RM3 v3.10）实机验证路线是 **Multi 口 + push-pull pp16 + `--record-gap 0.0144`、
+> USB-C 保持接电脑无需换线**，见 [fastboot README](../README.md) 与 [bringup](bringup.md)；
+> 本仓库发布的 A7R3 配套镜像大小与哈希见 [prebuilt/manifest.json](../prebuilt/manifest.json)。
 
-This guide covers long-session fastboot use on the ZV-E10. At stage2 entry the
-toolkit performs one Darwin (power MCU) `0x16` keepalive read. The camera no
-longer performs its approximately four-minute automatic reset, and fastboot
-remains available until you reboot or power off. The same keepalive mechanism
-applies to the A7R3 and has been validated there on real hardware.
+本文说明 ZV-E10 fastboot 的长会话操作。stage2 入口会自动执行一次
+Darwin（电源 MCU）`0x16` 保活读，相机不会在约 4 分钟时自动复位；
+fastboot 会一直保持，直到主动重启或断电，标准 fastboot 命令可继续使用。
+该保活机制同样适用于 A7R3，并已在 A7R3 实机验证。
 
-Upstream ZV-E10 pair (reference only, not the artifacts published here):
+上游 ZV-E10 配套镜像（仅参考，非本仓库发布件）：
 
-| File | Size | SHA-256 |
+| 文件 | 大小 | SHA-256 |
 |---|---:|---|
 | `prebuilt/stage1.bin` | 7636 B | `8573b5d1…` |
 | `prebuilt/stage2-flash.bin` | 10228 B | `902ed105…` |
 
-## When an AI assistant runs the steps
+## 使用 AI 助手操作时
 
-State these points explicitly; do not assume the user knows them.
+以下节点需要明确提醒，不能默认用户已经知道：
 
-1. **When stage1 injection starts**:
-   > "Injection started. Move the camera USB-C from the Pico to the computer
-   > within 30 seconds."
-2. **After `fastboot devices` shows `ZVE10-fastboot`**:
-   > "Next step: loading stage2."
-3. **If `bootstrap.py` reports `oem peek ... unknown cmd`**:
-   - the device is already running stage2; **do not load it again**;
-   - reset the camera → re-inject stage1 → load stage2 immediately while only
-     stage1 is running.
+1. **stage1 注入一开始**：
+   > “注入已开始，请在 30 秒内把相机 USB-C 从 Pico 移到电脑。”
+2. **看到 `fastboot devices` 出现 `ZVE10-fastboot` 后**：
+   > “现在进入下一步：加载 stage2。”
+3. **如果 `bootstrap.py` 报 `oem peek ... unknown cmd`**：
+   - 说明设备已经在 stage2，**不要重复加载**；
+   - 正确做法：复位相机 → 重新注入 stage1 → 在只有 stage1 时立刻加载 stage2。
 
-## 0. Prerequisites
+## 0. 前置条件
 
-- ZV-E10 firmware `30110_05.2025031501`;
-- Pico programmed with sender firmware `zve10_uart_od 15` (see
-  [Pico setup](../pico/README.md));
-- Wiring per [hardware notes](hardware.md): GP28→D−, GP27→470Ω→D+,
-  5V→VBUS, common GND, CC1/CC2 tied with a 5.1 kΩ pull-down;
-- battery installed, camera ON; camera USB-C on the Pico, Pico USB on the host;
-- host with `fastboot`, `libusb`, and a `.venv` created from `requirements.txt`.
+- 相机 ZV-E10，固件 `30110_05.2025031501`；
+- Pico 已烧发送固件 `zve10_uart_od 15`（准备方法见 [Pico 说明](../pico/README.md)）；
+- 接线按 [硬件说明](hardware.md)：GP28→D−，GP27→470Ω→D+，5V→VBUS，
+  GND 共地，CC1/CC2 并接后 5.1kΩ 下拉；
+- 相机装电池、开关 ON；相机 USB-C 先接 Pico，Pico USB 接电脑；
+- 主机有 `fastboot`、`libusb`，以及按 `requirements.txt` 创建的 `.venv`。
 
-Run the commands below from `fastboot/`.
+以下命令从 `fastboot/` 目录执行。
 
-## 1. Inject stage1
+## 1. 注入 stage1
 
 ```sh
 .venv/bin/python pico/inject_payload.py \
@@ -60,16 +53,15 @@ Run the commands below from `fastboot/`.
   --duration 15 --record-gap 0.002
 ```
 
-- Within 30 seconds of injection, move the camera USB-C from the Pico to the
-  computer.
-- Confirm the device appears:
+- 注入开始后，在 30 秒内把相机 USB-C 从 Pico 移到电脑；
+- 确认设备出现：
 
 ```sh
 fastboot devices
 # ZVE10-fastboot  fastboot
 ```
 
-## 2. Load stage2
+## 2. 加载 stage2
 
 ```sh
 .venv/bin/python host/bootstrap.py \
@@ -77,12 +69,11 @@ fastboot devices
   --usb-only
 ```
 
-- Only run this while stage1 is alive.
-- Stage2 performs the one-shot Darwin `0x16` keepalive read automatically; no
-  manual command is needed.
-- If it reports `oem peek ... unknown cmd`, follow item 3 above; do not reload.
+- 只在 **stage1 还活着** 时执行；
+- stage2 入口会自动做一次 Darwin `0x16` 保活读，用户不需要手动发命令；
+- 如果报 `oem peek ... unknown cmd`，按上面的第 3 条处理，不要重复加载。
 
-After takeover, use standard fastboot:
+加载成功后，直接用标准 fastboot：
 
 ```sh
 fastboot getvar version-bootloader
@@ -90,30 +81,28 @@ fastboot getvar all
 fastboot oem partition
 ```
 
-## 3. Backup
+## 3. 备份
 
-Save partitions with standard fastboot:
+按标准 fastboot 分区方式保存：
 
 ```sh
 fastboot fetch nflasha1  nflasha1.bin
 fastboot fetch nflasha2  nflasha2.bin
-# ... all 16 user partitions
+# ... 16 个用户分区
 fastboot fetch nflashaB0 nflashaB0.bin
 fastboot fetch nflashaB1 nflashaB1.bin
 ```
 
-Alternatively, `fetch nflasha` reads the partitioned extent plus the partition
-table; split it by the known offsets. Keep a partition list and SHA-256 with the
-backup.
+也可以 `fetch nflasha` 一次读取“所有真实分区 + 分区表”，再按已知
+offset/size 拆分。备份目录应保留分区清单和 SHA-256。
 
-> Backup scope: `fetch nflasha` covers the SDM2 partition extent
-> `0x54800000`; the following 512 MiB unpartitioned tail is all zero.
-> For an exact whole-block-device image, use the Linux persistent-session
-> `/dev/nflasha` (1.8 GB).
+> 备份范围说明：`fetch nflasha` 覆盖到 SDM2 分区范围 `0x54800000`；
+> 其后的 512 MiB 未分区尾部为全 0。需要逐字节完整块设备镜像时，
+> 用 Linux 持久会话读取 `/dev/nflasha`（1.8 GB）。
 
-## 4. Restore
+## 4. 恢复
 
-Restore selected partitions from a raw backup:
+从原始备份按分区恢复：
 
 ```sh
 .venv/bin/python host/restore_rescue.py \
@@ -121,34 +110,32 @@ Restore selected partitions from a raw backup:
   --partitions nflasha3,nflasha7
 ```
 
-- Only explicitly named user partitions are written.
-- Rehearse with `nflasha10` first.
-- Writing `nflashaB0/B1` is not validated; confirm boot-area handling
-  separately before using it for brick recovery.
-- Read back and verify before rebooting.
+- 只写入显式列出的用户分区；
+- 第一次建议先用 `nflasha10` 做恢复演练；
+- `nflashaB0/B1` 的写入尚未验证，救砖时对启动区要单独确认；
+- 恢复后按说明回读校验，再重启。
 
-## 5. Finish
+## 5. 收尾
 
 ```sh
 fastboot reboot
 ```
 
-Or use `pico/reset_only.py` / power-cycle to leave fastboot.
+或使用 `pico/reset_only.py` / 关机再开，退出 fastboot。
 
-## Hardware validation
+## 实机验证
 
-The published images have been validated on the ZV-E10 for long sessions, eMMC
-initialization and a 12 MB partition fetch.
+发布镜像已在 ZV-E10 上验证长会话、eMMC 初始化和 12 MB 分区读取。
 
-## Notes
+## 注意事项
 
-- **Do not reload stage2 while it is already running**: `oem peek` returns
-  `unknown cmd`; reset → re-inject stage1 → load stage2 immediately.
-- **Do not miss the 30-second swap window**: re-inject if missed.
+- **不要在 stage2 已运行时重复加载**：`oem peek` 会返回 `unknown cmd`；
+  复位 → 重注 stage1 → 立刻加载 stage2。
+- **不要漏掉 30 秒换线窗口**：错过就重新注入。
 
-## Limitations
+## 限制
 
-- download staging is 1 MiB; raw images larger than 1 MiB require sparse chunks;
-- no `erase`, no partition write protection;
-- writing B0/B1 is unvalidated;
-- RPMB, OTP/eFuse and hardware faults are out of scope.
+- 下载暂存 1 MiB；原始镜像 >1 MiB 需要 sparse 分片；
+- 不提供 `erase`，stage2 没有分区写保护；
+- B0/B1 写入未验证；
+- 不覆盖 RPMB、OTP/eFuse 或硬件故障。

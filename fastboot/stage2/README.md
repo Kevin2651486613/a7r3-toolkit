@@ -9,5 +9,5 @@ and provides eMMC partition reads, raw/sparse writes and reboot.
 
 Published image / 正式镜像：`../prebuilt/stage2-flash.bin`。
 From `fastboot/`, run `make build` to build the complete pair and `make test` for offline tests.
-See [usage](../README.md), [中文说明](../README.zh-CN.md) and
+See [usage](../README.en.md), [中文说明](../README.md) and
 [development](../../CONTRIBUTING.md).
