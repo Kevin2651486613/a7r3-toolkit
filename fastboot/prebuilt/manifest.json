@@ -1,0 +1,23 @@
+{
+  "model": "ILCE-7RM3",
+  "firmware": "37113_08.2019110603",
+  "toolchain": "arm-none-eabi-gcc 10.2.1 (GNU Arm Embedded Toolchain 10-2020-q4-major)",
+  "hardware_validated": true,
+  "validated_on": "ILCE-7RM3 v3.10, 2026-11-29: 注入自证 1长7短、stage1 USB、stage2 eMMC 只读、分区写+回读、n7 造砖->救砖闭环",
+  "artifacts": {
+    "stage1.bin": {
+      "bytes": 6516,
+      "sha256": "aade8d1fde6ecb6d931971ec3364590b6ddd0b6e9c8bb6247ff1471d70d96d22",
+      "entry": "0xfe020001",
+      "identity": "stage1",
+      "writer": false
+    },
+    "stage2-flash.bin": {
+      "bytes": 7532,
+      "sha256": "b0167a9f2876d638726bfa06b21bb62705854f9985a0f5f3aedca99baa395ea9",
+      "entry": "0xfe300001",
+      "identity": "a7r3-stage2-flash-20261127",
+      "writer": true
+    }
+  }
+}

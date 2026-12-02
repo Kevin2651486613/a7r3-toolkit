@@ -1,0 +1,6 @@
+# USB payload communication and Pico serial injection.
+pyusb>=1.2.1
+pyserial>=3.5
+# Windows: pyusb needs a libusb backend; host/bootstrap.py loads it via libusb_package.
+# On Linux with system libusb this line can be omitted.
+libusb-package

@@ -1,0 +1,17 @@
+* text=auto
+
+# Compiled payloads and images must never be line-ending converted
+*.bin binary
+*.uf2 binary
+*.elf binary
+*.exe binary
+*.png binary
+*.jpg binary
+*.simg binary
+*.img binary
+*.part binary
+*.7z binary
+*.zip binary
+
+# Shell scripts stay LF on every platform
+*.sh text eol=lf
